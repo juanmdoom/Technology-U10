@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 10: Technology & Devices - Game</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: #1a365d;
+            margin: 0 0 5px 0;
+            font-size: 24px;
+        }
+
+        p.subtitle {
+            color: #4a5568;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* Card Container */
+        .card-container {
+            width: 330px;
+            height: 360px;
+            perspective: 1000px;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            box-sizing: border-box;
+            background: white;
+            border: 3px solid #1a365d;
+        }
+
+        .card-front {
+            background-color: #ffffff;
+            text-align: center;
+        }
+
+        .img-container {
+            width: 100%;
+            height: 180px;
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .clue-badge {
+            background-color: #ebf8ff;
+            color: #2b6cb0;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 12px;
+            text-transform: uppercase;
+        }
+
+        .clue-text {
+            font-size: 15px;
+            color: #2d3748;
+            font-weight: 600;
+            margin: 5px 0;
+        }
+
+        .card-back {
+            background-color: #f7fafc;
+            transform: rotateY(180deg);
+            text-align: center;
+            justify-content: center;
+        }
+
+        .answer-word {
+            font-size: 26px;
+            font-weight: bold;
+            color: #1a365d;
+            margin: 15px 0 20px 0;
+        }
+
+        .audio-btn {
+            background-color: #2b6cb0;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .audio-btn:hover {
+            background-color: #2c5282;
+        }
+
+        /* Controls & Options */
+        .quiz-controls {
+            width: 330px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-opt {
+            background-color: white;
+            border: 2px solid #2b6cb0;
+            color: #2b6cb0;
+            padding: 12px 8px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-opt:hover:not(:disabled) {
+            background-color: #2b6cb0;
+            color: white;
+        }
+
+        .btn-opt:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .btn-correct {
+            background-color: #2f855a !important;
+            color: white !important;
+            border-color: #2f855a !important;
+        }
+
+        .btn-wrong {
+            background-color: #c53030 !important;
+            color: white !important;
+            border-color: #c53030 !important;
+        }
+
+        .feedback-text {
+            font-size: 15px;
+            font-weight: bold;
+            margin: 10px 0 5px 0;
+            min-height: 20px;
+            text-align: center;
+        }
+
+        .next-btn {
+            background-color: #1a365d;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            display: none;
+            margin-top: 5px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            width: 330px;
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>📱 Unit 10: Technology & Devices</h1>
+        <p class="subtitle">Vocabulary Practice (Level A1)</p>
+    </div>
+
+    <!-- Interactive Card -->
+    <div class="card-container">
+        <div class="card" id="flashcard">
+            
+            <!-- Front -->
+            <div class="card-face card-front">
+                <span class="clue-badge" id="category-badge">APP / PROBLEM</span>
+                <div class="img-container">
+                    <img id="card-img" class="card-img" src="" alt="Technology Image" onerror="this.src='https://via.placeholder.com/300x180?text=Falta+Imagen'">
+                </div>
+                <div class="clue-text" id="card-clue">Loading...</div>
+            </div>
+
+            <!-- Back -->
+            <div class="card-face card-back">
+                <span class="clue-badge">CORRECT EXPRESSION</span>
+                <div class="answer-word" id="card-answer">Phrase</div>
+                <button class="audio-btn" onclick="speakWord()">🔊 Listen Pronunciation</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Options Box -->
+    <div class="quiz-controls" id="quiz-box">
+        <div class="options-grid" id="options-container"></div>
+        <div class="feedback-text" id="feedback"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <!-- Status -->
+    <div class="status-bar">
+        <span id="question-counter">Question: 1 / 10</span>
+        <span id="score-counter">Score: 0</span>
+    </div>
+
+<script>
+    const gameData = [
+        {
+            word: "A ridesharing app",
+            category: "PHONE APPS",
+            clue: "I use this app to order a car.",
+            options: ["A ridesharing app", "A GPS app", "A game app", "A music app"],
+            image: "foto1.png"
+        },
+        {
+            word: "A GPS app",
+            category: "PHONE APPS",
+            clue: "It helps me find directions and streets.",
+            options: ["A video call app", "A GPS app", "A social media app", "A ridesharing app"],
+            image: "foto2.png"
+        },
+        {
+            word: "A video call app",
+            category: "PHONE APPS",
+            clue: "I use it to see and talk to people.",
+            options: ["A game app", "A GPS app", "A video call app", "A music app"],
+            image: "foto3.png"
+        },
+        {
+            word: "The screen is frozen",
+            category: "DEVICE PROBLEMS",
+            clue: "Nothing moves on my screen!",
+            options: ["The battery's dead", "The screen is frozen", "There's no sound", "It's overheating"],
+            image: "foto4.png"
+        },
+        {
+            word: "There's no sound",
+            category: "DEVICE PROBLEMS",
+            clue: "I can't hear anything.",
+            options: ["There's no sound", "The screen is frozen", "My file didn't save", "I have a virus"],
+            image: "foto5.png"
+        },
+        {
+            word: "The battery's dead",
+            category: "DEVICE PROBLEMS",
+            clue: "My phone turned off. Zero percent!",
+            options: ["It's running slowly", "The battery's dead", "There's no Wi-Fi", "The screen is frozen"],
+            image: "foto6.png"
+        },
+        {
+            word: "No Wi-Fi connection",
+            category: "DEVICE PROBLEMS",
+            clue: "I can't get online.",
+            options: ["No Wi-Fi connection", "The battery's dead", "I have a virus", "There's no sound"],
+            image: "foto7.png"
+        },
+        {
+            word: "Running so slowly",
+            category: "DEVICE PROBLEMS",
+            clue: "My computer takes too much time today.",
+            options: ["The screen is frozen", "Running so slowly", "My file didn't save", "There's no sound"],
+            image: "foto8.png"
+        },
+        {
+            word: "I think I have a virus",
+            category: "DEVICE PROBLEMS",
+            clue: "A bad program infected my computer.",
+            options: ["No Wi-Fi connection", "The battery's dead", "I think I have a virus", "It's overheating"],
+            image: "foto9.png"
+        },
+        {
+            word: "My file didn't save",
+            category: "DEVICE PROBLEMS",
+            clue: "Where is my document? It disappeared!",
+            options: ["My file didn't save", "The screen is frozen", "Running so slowly", "No Wi-Fi connection"],
+            image: "foto10.png"
+        }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        const item = gameData[currentIdx];
+        
+        document.getElementById('flashcard').classList.remove('flipped');
+        document.getElementById('category-badge').innerText = item.category;
+        document.getElementById('card-img').src = item.image;
+        document.getElementById('card-clue').innerText = `"${item.clue}"`;
+        document.getElementById('card-answer').innerText = item.word;
+        
+        document.getElementById('question-counter').innerText = `Question: ${currentIdx + 1} / ${gameData.length}`;
+        document.getElementById('feedback').innerText = '';
+        document.getElementById('feedback').className = 'feedback-text';
+        document.getElementById('next-btn').style.display = 'none';
+
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+
+        item.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-opt';
+            btn.innerText = opt;
+            btn.onclick = () => selectOption(btn, opt, item.word);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function selectOption(selectedBtn, selectedText, correctWord) {
+        const allBtns = document.querySelectorAll('.btn-opt');
+        allBtns.forEach(b => b.disabled = true);
+
+        const feedback = document.getElementById('feedback');
+
+        if (selectedText === correctWord) {
+            selectedBtn.classList.add('btn-correct');
+            feedback.innerText = "✨ Excellent!";
+            feedback.style.color = "#2f855a";
+            score++;
+            document.getElementById('score-counter').innerText = `Score: ${score}`;
+        } else {
+            selectedBtn.classList.add('btn-wrong');
+            feedback.innerText = `❌ Incorrect.`;
+            feedback.style.color = "#c53030";
+            
+            allBtns.forEach(b => {
+                if (b.innerText === correctWord) b.classList.add('btn-correct');
+            });
+        }
+
+        setTimeout(() => {
+            document.getElementById('flashcard').classList.add('flipped');
+            speakWord();
+        }, 600);
+
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < gameData.length) {
+            loadQuestion();
+        } else {
+            showFinalResults();
+        }
+    }
+
+    function speakWord() {
+        const word = gameData[currentIdx].word;
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = 'en-US';
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function showFinalResults() {
+        document.getElementById('flashcard').classList.remove('flipped');
+        document.getElementById('card-img').src = "foto1.png";
+        document.getElementById('card-clue').innerHTML = `<h3>Activity Complete!</h3><p>Your final score: <strong>${score} / ${gameData.length}</strong></p>`;
+        
+        document.getElementById('quiz-box').innerHTML = `
+            <button class="btn-opt" style="width: 100%; background: #1a365d; color: white;" onclick="location.reload()">🔄 Play Again</button>
+        `;
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
